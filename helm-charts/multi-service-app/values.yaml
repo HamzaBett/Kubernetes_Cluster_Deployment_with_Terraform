@@ -1,0 +1,73 @@
+# Default values for multi-service-app
+# This is a YAML-formatted file.
+# Declare variables to be used in the Helm chart
+
+replicaCount: 2
+
+image:
+  repository: nginx
+  tag: "1.21"
+  pullPolicy: IfNotPresent
+
+nginx:
+  replicaCount: 3
+  image:
+    repository: nginx
+    tag: "1.21"
+    pullPolicy: IfNotPresent
+  service:
+    type: LoadBalancer
+    port: 80
+  resources: {}
+    # We usually recommend not to specify default resources and to leave this as a conscious
+    # choice for the user. This also increases chances charts run on environments with little
+    # resources, such as Minikube. If you do want to specify resources, uncomment the following
+    # lines, adjust them as necessary, and remove the curly braces after 'resources:'.
+    # limits:
+    #   cpu: 100m
+    #   memory: 128Mi
+    # requests:
+    #   cpu: 100m
+    #   memory: 128Mi
+
+backend:
+  replicaCount: 2
+  image:
+    repository: nginx
+    tag: "1.21"
+    pullPolicy: IfNotPresent
+  service:
+    type: ClusterIP
+    port: 80
+    targetPort: 8080
+  env:
+    DATABASE_HOST: "db.example.com"
+    DATABASE_PORT: "5432"
+    LOG_LEVEL: "info"
+  secrets:
+    database_password: "cGFzc3dvcmQxMjM="
+    api_key: "a2V5MTIzNDU2Nzg5MA=="
+  resources: {}
+
+ingress:
+  enabled: true
+  className: alb
+  annotations:
+    kubernetes.io/ingress.class: "alb"
+    alb.ingress.kubernetes.io/scheme: internet-facing
+    alb.ingress.kubernetes.io/target-type: ip
+  hosts:
+    - host: nginx.example.com
+      paths:
+        - path: /
+          pathType: Prefix
+    - host: api.example.com
+      paths:
+        - path: /
+          pathType: Prefix
+
+nodeSelector: {}
+
+tolerations: []
+
+affinity: {}

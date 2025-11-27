@@ -1,0 +1,33 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "multi-service-app.fullname" . }}-backend
+  labels:
+    {{- include "multi-service-app.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.backend.replicaCount }}
+  selector:
+    matchLabels:
+      {{- include "multi-service-app.selectorLabels" . | nindent 6 }}
+      app: backend
+  template:
+    metadata:
+      labels:
+        {{- include "multi-service-app.selectorLabels" . | nindent 8 }}
+        app: backend
+    spec:
+      containers:
+        - name: {{ .Chart.Name }}-backend
+          image: "{{ .Values.backend.image.repository }}:{{ .Values.backend.image.tag }}"
+          imagePullPolicy: {{ .Values.backend.image.pullPolicy }}
+          ports:
+            - containerPort: 8080
+          env:
+            - name: DATABASE_HOST
+              value: {{ .Values.backend.env.DATABASE_HOST | quote }}
+            - name: DATABASE_PORT
+              value: {{ .Values.backend.env.DATABASE_PORT | quote }}
+            - name: LOG_LEVEL
+              value: {{ .Values.backend.env.LOG_LEVEL | quote }}
+          resources:
+            {{- toYaml .Values.backend.resources | nindent 12 }}

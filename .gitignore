@@ -1,0 +1,39 @@
+# Terraform
+*.tfstate
+*.tfstate.backup
+.terraform/
+.terraform.lock.hcl
+
+# Kubernetes
+kubeconfig
+*.kubeconfig
+
+# Editor files
+.vscode/
+*.swp
+*~
+.DS_Store
+
+# Scripts output
+logs/
+temp/
+
+# Environment specific values
+terraform/environments/*/terraform.tfvars
+!terraform/environments/dev/terraform.tfvars.example
+!terraform/environments/staging/terraform.tfvars.example
+!terraform/environments/prod/terraform.tfvars.example
+
+# Helm
+helm/charts/
+tmp/
+*.lock
+
+# IDE
+.idea/
+*.iml
+
+# OS
+Thumbs.db
+ehthumbs.db
+Desktop.ini
